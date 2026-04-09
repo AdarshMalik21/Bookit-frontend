@@ -1,6 +1,7 @@
 export const dynamic = "force-dynamic";
 
 import Link from "next/link";
+import { cookies } from "next/headers";
 import { Booking } from "@/types/index";
 
 interface PageProps {
@@ -18,6 +19,22 @@ async function getBooking(id: string): Promise<Booking | null> {
 
         const data: Booking = await res.json();
         return data;
+    } catch {
+        return null;
+    }
+}
+
+async function getCachedBooking(id: string): Promise<Booking | null> {
+    try {
+        const cookieStore = await cookies();
+        const cached = cookieStore.get("bookit_last_booking")?.value;
+
+        if (!cached) return null;
+
+        const booking = JSON.parse(decodeURIComponent(cached)) as Booking;
+        if (booking._id !== id) return null;
+
+        return booking;
     } catch {
         return null;
     }
@@ -44,7 +61,7 @@ export default async function ConfirmationPage({ searchParams }: PageProps) {
         );
     }
 
-    const booking = await getBooking(bookingId);
+    const booking = (await getCachedBooking(bookingId)) ?? (await getBooking(bookingId));
 
     if (!booking) {
         return (

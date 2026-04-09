@@ -1,3 +1,5 @@
+import { Booking } from "@/types/index";
+
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 function getToken(): string | null {
@@ -17,7 +19,7 @@ function authHeaders(): HeadersInit {
 
 export async function loginAdmin(
   username: string,
-  password: string
+  password: string,
 ): Promise<void> {
   const res = await fetch(`${API_URL}/auth/login`, {
     method: "POST",
@@ -102,7 +104,7 @@ export async function createService(formData: FormData): Promise<void> {
 
 export async function updateService(
   id: string,
-  formData: FormData
+  formData: FormData,
 ): Promise<void> {
   const token = getToken();
 
@@ -198,11 +200,11 @@ export async function removeDayOff(date: string): Promise<void> {
 
 export async function getAvailableSlots(
   date: string,
-  serviceId: string
+  serviceId: string,
 ): Promise<void> {
   const res = await fetch(
     `${API_URL}/bookings/slots?date=${date}&serviceId=${serviceId}`,
-    { cache: "no-store" }
+    { cache: "no-store" },
   );
 
   if (!res.ok) {
@@ -212,7 +214,7 @@ export async function getAvailableSlots(
   return res.json();
 }
 
-export async function createBooking(body: object): Promise<void> {
+export async function createBooking(body: object): Promise<Booking> {
   const res = await fetch(`${API_URL}/bookings`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -229,7 +231,7 @@ export async function createBooking(body: object): Promise<void> {
 
 export async function getBookings(
   status?: string,
-  date?: string
+  date?: string,
 ): Promise<void> {
   const params = new URLSearchParams();
   if (status && status !== "all") params.append("status", status);
@@ -254,7 +256,7 @@ export async function getBookings(
 
 export async function updateBookingStatus(
   id: string,
-  status: string
+  status: string,
 ): Promise<void> {
   const res = await fetch(`${API_URL}/bookings/${id}`, {
     method: "PUT",

@@ -2,7 +2,7 @@
 
 import { useState, ChangeEvent, FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { Service, TimeSlot, BookingFormData, SubmitStatus } from "@/types/index";
+import { Service, TimeSlot, Booking, BookingFormData, SubmitStatus } from "@/types/index";
 import { createBooking } from "@/lib/api";
 
 interface BookingFormProps {
@@ -51,7 +51,12 @@ export default function BookingForm({
 
         try {
             const saved = await createBooking(bookingData);
-            const booking = saved as unknown as { _id: string };
+            const booking = saved;
+
+            document.cookie = `bookit_last_booking=${encodeURIComponent(
+                JSON.stringify(booking)
+            )}; path=/; max-age=300; samesite=lax`;
+
             setStatus("success");
             router.push(`/confirmation?bookingId=${booking._id}`);
         } catch (error) {
